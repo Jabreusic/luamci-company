@@ -10,14 +10,15 @@ Representante identificado en registros públicos: **Luis Alberto Hidalgo Abreu*
 - `index.html` — contenido principal y SEO básico.
 - `styles.css` — diseño responsive.
 - `config.js` — teléfono, WhatsApp, correo y dirección editables.
-- `script.js` — menú móvil y formulario que prepara el mensaje para WhatsApp o correo.
+- `script.js` — navegación por secciones y enlaces directos con hash, filtro de proyectos, reproductor diferido y formulario de WhatsApp o correo.
 - `assets/favicon.svg` — icono en colores de marca.
 - Logo oficial de Luamci Company tomado de su Instagram e incrustado en `index.html`.
 - `assets/museo.jpg`, `assets/cabral.jpg`, `assets/escuelas.jpg`,
   `assets/biblioparque.jpg` — fotos reales de obras tomadas de las publicaciones
   oficiales de Instagram de la empresa (sin fotos de stock).
-- Franja de instituciones, cifras animadas, preguntas frecuentes, animaciones
-  al hacer scroll y botón flotante de WhatsApp.
+- Vistas independientes de Inicio, Servicios, Proyectos, Videos, Empresa y Cotización; Empresa incluye Proceso y Preguntas frecuentes.
+- Galería y contratos separados, navegación horizontal móvil y barra fija de llamada, WhatsApp y cotización.
+- Contenido original disponible sin JavaScript, cifras y enlaces preservados; videos oficiales con enlace de respaldo.
 
 No requiere compilación ni dependencias. Puede publicarse directamente con GitHub Pages
 desde la rama `main` y la carpeta raíz del repositorio.

@@ -1,27 +1,11 @@
 (function () {
   var config = window.LUAMCI_CONFIG || {};
-  var menuButton = document.querySelector(".menu-button");
-  var nav = document.querySelector(".main-nav");
   var year = document.getElementById("year");
   var contactDetails = document.getElementById("contact-details");
   var form = document.getElementById("quote-form");
   var formNote = document.getElementById("form-note");
 
   if (year) year.textContent = new Date().getFullYear();
-
-  if (menuButton && nav) {
-    menuButton.addEventListener("click", function () {
-      var isOpen = nav.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", String(isOpen));
-    });
-
-    nav.addEventListener("click", function (event) {
-      if (event.target.closest("a")) {
-        nav.classList.remove("open");
-        menuButton.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
 
   function addContact(label, value, href) {
     if (!value || !href || !contactDetails) return false;
@@ -102,89 +86,109 @@
   }
 })();
 
-// Animación al hacer scroll + contadores
+// Páginas compactas por sección. La web sigue funcionando como una página
+// continua cuando JavaScript no está disponible: no ocultamos contenido en HTML.
 (function () {
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("visible"); });
-  }
-
-  document.querySelectorAll("[data-count]").forEach(function (el) {
-    var target = parseInt(el.getAttribute("data-count"), 10);
-    if (!target || target > 500) return; // años no se animan
-    var started = false;
-    function run() {
-      if (started) return; started = true;
-      var t0 = null;
-      function step(ts) {
-        if (!t0) t0 = ts;
-        var p = Math.min((ts - t0) / 1200, 1);
-        el.textContent = Math.round(target * p);
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+  var sections = Array.from(document.querySelectorAll("main [data-view]"));
+  var links = Array.from(document.querySelectorAll(".main-nav [data-nav]"));
+  var companyLinks = Array.from(document.querySelectorAll(".company-nav a"));
+  var routes = new Set(sections.map(function (section) { return section.dataset.view; }));
+  var companyRoutes = new Set(["nosotros", "proceso", "preguntas"]);
+  var current = "";
+  function route(move) {
+    var requested = window.location.hash.slice(1).toLowerCase();
+    var view = requested === "portada" || requested === "clientes" ? "inicio" : requested;
+    if (!routes.has(view)) view = "inicio";
+    // Keep the skip link working: it should not change the page.
+    if (requested === "contenido" && current) return;
+    sections.forEach(function(section){section.hidden = section.dataset.view !== view;});
+    links.forEach(function(link){
+      var selected = link.dataset.nav === (companyRoutes.has(view) ? "empresa" : view);
+      link.classList.toggle("active", selected);
+      if(selected) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+    companyLinks.forEach(function(link){
+      if(link.getAttribute("href") === "#" + view) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+    if(current === "videos" && view !== "videos"){
+      var frame = document.getElementById("videoFrame");
+      var poster = document.getElementById("videoStart");
+      if(frame){frame.removeAttribute("src");frame.hidden=true;}
+      if(poster)poster.hidden=false;
+      document.getElementById("video-stage").classList.remove("is-loaded");
     }
-    if ("IntersectionObserver" in window) {
-      var io2 = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { run(); io2.disconnect(); }
-      }, { threshold: 0.4 });
-      io2.observe(el);
-    } else { el.textContent = target; }
+    current=view;
+    if(move){
+      window.scrollTo({top:0,behavior:"instant"});
+      var target = sections.find(function(s){return s.dataset.view === view;});
+      if(target){
+        var heading=target.querySelector("h1,h2");
+        if(heading){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});}
+      }
+    }
+  }
+  route(false);
+  window.addEventListener("hashchange",function(){route(true)});
+  document.addEventListener("click",function(event){
+    var link=event.target.closest('a[href^="#"]');
+    if(!link)return;
+    var hash=link.getAttribute("href");
+    if(hash===window.location.hash && hash!=="#contenido"){
+      event.preventDefault();route(true);
+    }
   });
 })();
 
-// Reproductor de videos de proyectos (Instagram oficial)
-(function () {
-  var frame = document.getElementById("videoFrame");
-  if (!frame) return;
-  var items = document.querySelectorAll(".video-item");
-  items.forEach(function (item) {
-    item.addEventListener("click", function () {
-      items.forEach(function (i) { i.classList.remove("active"); });
-      item.classList.add("active");
-      frame.src = "https://www.instagram.com/reel/" + item.getAttribute("data-video") + "/embed/";
-      frame.title = "Video: " + item.getAttribute("data-title");
-    });
-  });
+// Ocho proyectos, en dos vistas; no se elimina ninguna obra.
+(function(){
+  var grid=document.getElementById("projects-grid");
+  var controls=document.querySelectorAll("[data-project-filter]");
+  var cards=document.querySelectorAll("[data-project-kind]");
+  if(!grid||!controls.length)return;
+  function setFilter(kind){
+    controls.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.projectFilter===kind));});
+    cards.forEach(function(card){card.hidden=card.dataset.projectKind!==kind;});
+    grid.classList.toggle("gallery",kind==="galeria");
+  }
+  controls.forEach(function(b){b.addEventListener("click",function(){setFilter(b.dataset.projectFilter);});});
+  setFilter("contratos");
 })();
 
-// Encabezado con sombra, enlace activo del menú y botón volver arriba
-(function () {
-  var header = document.querySelector(".site-header");
-  var toTop = document.getElementById("toTop");
-  function onScroll() {
-    var y = window.scrollY || 0;
-    if (header) header.classList.toggle("scrolled", y > 8);
-    if (toTop) toTop.classList.toggle("show", y > 700);
+// Reproductor de Instagram cargado bajo demanda; enlace oficial de respaldo.
+(function(){
+  var frame=document.getElementById("videoFrame");
+  var poster=document.getElementById("videoStart");
+  var stage=document.getElementById("video-stage");
+  var external=document.getElementById("videoExternal");
+  var items=Array.from(document.querySelectorAll(".video-item"));
+  if(!frame||!poster||!items.length)return;
+  var chosen=items[0];
+  function choose(item,play){
+    chosen=item;
+    items.forEach(function(i){var selected=i===item;i.classList.toggle("active",selected);i.setAttribute("aria-pressed",String(selected));});
+    var id=item.dataset.video,title=item.dataset.title;
+    var images={C5tDKpFOacg:"assets/biblioparque.jpg"};
+    // Use the verified image only for the matching reel. A neutral placeholder
+    // for other reels avoids attributing an unrelated project photograph.
+    var image=poster.querySelector("img");
+    if(images[id]){image.src=images[id];image.hidden=false;}
+    else {image.hidden=true;image.removeAttribute("src");}
+    poster.querySelector(".poster-title").textContent=title;
+    poster.setAttribute("aria-label","Reproducir "+title);
+    external.href="https://www.instagram.com/reel/"+id+"/";
+    if(play){poster.hidden=true;frame.hidden=false;stage.classList.add("is-loaded");frame.src="https://www.instagram.com/reel/"+id+"/embed/";frame.title="Video: "+title;}
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-  if (toTop) toTop.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  items.forEach(function(item){item.addEventListener("click",function(){choose(item,true);});});
+  poster.addEventListener("click",function(){choose(chosen,true);});
+  choose(items[0],false);
+})();
 
-  var links = document.querySelectorAll('.main-nav a[href^="#"]');
-  var map = {};
-  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting && map[e.target.id]) {
-          links.forEach(function (a) { a.classList.remove("active"); });
-          map[e.target.id].classList.add("active");
-        }
-      });
-    }, { rootMargin: "-38% 0px -55% 0px" });
-    Object.keys(map).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-  }
+// Volver arriba cuando hay contenido por recorrer.
+(function(){
+  var header=document.querySelector(".site-header"),toTop=document.getElementById("toTop");
+  function scroll(){var y=window.scrollY||0;if(header)header.classList.toggle("scrolled",y>8);if(toTop)toTop.classList.toggle("show",y>500);}
+  window.addEventListener("scroll",scroll,{passive:true});scroll();
+  if(toTop)toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
 })();
