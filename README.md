@@ -11,7 +11,8 @@ Representante identificado en registros públicos: **Luis Alberto Hidalgo Abreu*
 - `styles.css` — diseño responsive.
 - `config.js` — teléfono, WhatsApp, correo y dirección editables.
 - `script.js` — menú móvil y formulario que prepara el mensaje para WhatsApp o correo.
-- `assets/favicon.svg` — icono provisional.
+- `assets/favicon.svg` — icono en colores de marca.
+- Logo oficial de Luamci Company tomado de su Instagram e incrustado en `index.html`.
 
 No requiere compilación ni dependencias. Puede publicarse directamente con GitHub Pages
 desde la rama `main` y la carpeta raíz del repositorio.
@@ -33,33 +34,33 @@ desde la rama `main` y la carpeta raíz del repositorio.
     Villa González, 2026.
   - Museo de Historia Natural: adecuación y reparación del área del nuevo montacargas, 2026.
 
+## Datos oficiales de redes (23 dic 2026)
+
+- Instagram: [@luamcicompany](https://www.instagram.com/luamcicompany/) — obras civiles,
+  remodelaciones y mantenimiento en República Dominicana.
+- Facebook: [facebook.com/luamcicompany](https://www.facebook.com/luamcicompany) —
+  categoría ciencia, tecnología e ingeniería; correo alterno luamcicompany@gmail.com;
+  ubicación pública Ciudad Pablo Mella Morales, Santo Domingo; botón de WhatsApp activo.
+- Teléfono publicado: 829-367-3110.
+- Correo de cotizaciones: cotizaciones@luamcicompany.com.
+- Dominio ya existente: https://www.luamcicompany.com (hoy sirve un sitio Wix;
+  este repositorio puede ser su reemplazo cuando se apunte el dominio).
+- Logo y colores (verde azulado y rojo) tomados del perfil oficial de Instagram.
+- Proyectos publicados en Instagram incorporados: Museo Nacional de Historia Natural,
+  Juzgado de Paz de Cabral, centros educativos de San Pedro de Macorís y Biblioparque
+  de Santiago.
+
 ## Pendiente de confirmar por Luis / la empresa
 
-1. Teléfono y WhatsApp oficiales.
-2. Correo corporativo.
-3. Logo oficial y colores de marca, si ya existen.
-4. Fotografías reales de obras terminadas y autorización para publicarlas.
-5. Dirección comercial que sí quieran mostrar públicamente.
-6. Servicios privados que quieran destacar además de la obra institucional.
-7. Redes sociales oficiales.
-8. Dominio propio, por ejemplo `luamcicompany.com` o similar, sujeto a disponibilidad.
+1. Fotografías reales de obras en alta resolución.
+2. Apuntar `luamcicompany.com` a este sitio o mantener el Wix actual.
+3. Añadir el sitio web y el Instagram a la información de la página de Facebook,
+   que hoy no los muestra.
 
 ## Activar contacto
 
-Editar `config.js`:
-
-```js
-window.LUAMCI_CONFIG = {
-  phoneDisplay: "809-555-1234",
-  phoneHref: "tel:+18095551234",
-  whatsapp: "18095551234",
-  email: "contacto@ejemplo.com",
-  address: "Pedro Brand, Santo Domingo, República Dominicana"
-};
-```
-
-Al completar WhatsApp o correo, el formulario de cotización enviará la solicitud
-por ese canal sin cambiar el resto del sitio.
+Editar `config.js`. El formulario de cotización abre WhatsApp con el número
+oficial publicado en Instagram y Facebook.
 
 ## Publicar con GitHub Pages
 

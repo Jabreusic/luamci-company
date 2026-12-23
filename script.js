@@ -25,6 +25,10 @@
 
   function addContact(label, value, href) {
     if (!value || !href || !contactDetails) return false;
+    var existing = contactDetails.querySelectorAll("a");
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].href === href || existing[i].getAttribute("href") === href) return true;
+    }
     var link = document.createElement("a");
     link.href = href;
     link.textContent = label + ": " + value;
