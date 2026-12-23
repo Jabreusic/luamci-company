@@ -139,3 +139,18 @@
     } else { el.textContent = target; }
   });
 })();
+
+// Reproductor de videos de proyectos (Instagram oficial)
+(function () {
+  var frame = document.getElementById("videoFrame");
+  if (!frame) return;
+  var items = document.querySelectorAll(".video-item");
+  items.forEach(function (item) {
+    item.addEventListener("click", function () {
+      items.forEach(function (i) { i.classList.remove("active"); });
+      item.classList.add("active");
+      frame.src = "https://www.instagram.com/reel/" + item.getAttribute("data-video") + "/embed/";
+      frame.title = "Video: " + item.getAttribute("data-title");
+    });
+  });
+})();
