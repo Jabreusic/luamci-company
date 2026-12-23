@@ -154,3 +154,37 @@
     });
   });
 })();
+
+// Encabezado con sombra, enlace activo del menú y botón volver arriba
+(function () {
+  var header = document.querySelector(".site-header");
+  var toTop = document.getElementById("toTop");
+  function onScroll() {
+    var y = window.scrollY || 0;
+    if (header) header.classList.toggle("scrolled", y > 8);
+    if (toTop) toTop.classList.toggle("show", y > 700);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (toTop) toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  var links = document.querySelectorAll('.main-nav a[href^="#"]');
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && map[e.target.id]) {
+          links.forEach(function (a) { a.classList.remove("active"); });
+          map[e.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-38% 0px -55% 0px" });
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+})();
