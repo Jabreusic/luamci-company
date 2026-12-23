@@ -1,0 +1,99 @@
+(function () {
+  var config = window.LUAMCI_CONFIG || {};
+  var menuButton = document.querySelector(".menu-button");
+  var nav = document.querySelector(".main-nav");
+  var year = document.getElementById("year");
+  var contactDetails = document.getElementById("contact-details");
+  var form = document.getElementById("quote-form");
+  var formNote = document.getElementById("form-note");
+
+  if (year) year.textContent = new Date().getFullYear();
+
+  if (menuButton && nav) {
+    menuButton.addEventListener("click", function () {
+      var isOpen = nav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  function addContact(label, value, href) {
+    if (!value || !href || !contactDetails) return false;
+    var link = document.createElement("a");
+    link.href = href;
+    link.textContent = label + ": " + value;
+    if (href.indexOf("http") === 0) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+    contactDetails.appendChild(link);
+    return true;
+  }
+
+  if (contactDetails) {
+    var hasContact = false;
+    hasContact = addContact("Teléfono", config.phoneDisplay, config.phoneHref) || hasContact;
+    hasContact = addContact(
+      "WhatsApp",
+      config.whatsapp ? "+" + config.whatsapp : "",
+      config.whatsapp ? "https://wa.me/" + config.whatsapp : ""
+    ) || hasContact;
+    hasContact = addContact(
+      "Correo",
+      config.email,
+      config.email ? "mailto:" + config.email : ""
+    ) || hasContact;
+
+    if (hasContact) {
+      var pending = contactDetails.querySelector(".pending-contact");
+      if (pending) pending.remove();
+    }
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(form);
+      var message = [
+        "Hola, Luamci Company. Quiero solicitar una cotización.",
+        "",
+        "Nombre: " + data.get("nombre"),
+        "Contacto: " + data.get("contacto"),
+        "Tipo de trabajo: " + data.get("servicio"),
+        "Ubicación: " + data.get("ubicacion"),
+        "Descripción: " + data.get("descripcion")
+      ].join("\n");
+
+      if (config.whatsapp) {
+        window.open(
+          "https://wa.me/" + config.whatsapp + "?text=" + encodeURIComponent(message),
+          "_blank",
+          "noopener"
+        );
+        formNote.textContent = "Se abrió WhatsApp con tu solicitud lista para enviar.";
+        formNote.classList.remove("error");
+        return;
+      }
+
+      if (config.email) {
+        window.location.href =
+          "mailto:" + config.email +
+          "?subject=" + encodeURIComponent("Solicitud de cotización") +
+          "&body=" + encodeURIComponent(message);
+        formNote.textContent = "Se abrió tu correo con la solicitud lista para enviar.";
+        formNote.classList.remove("error");
+        return;
+      }
+
+      formNote.textContent =
+        "La solicitud está preparada, pero todavía falta confirmar el WhatsApp o correo oficial de Luamci en config.js.";
+      formNote.classList.add("error");
+    });
+  }
+})();
