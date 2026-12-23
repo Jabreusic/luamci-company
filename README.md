@@ -13,6 +13,11 @@ Representante identificado en registros públicos: **Luis Alberto Hidalgo Abreu*
 - `script.js` — menú móvil y formulario que prepara el mensaje para WhatsApp o correo.
 - `assets/favicon.svg` — icono en colores de marca.
 - Logo oficial de Luamci Company tomado de su Instagram e incrustado en `index.html`.
+- `assets/museo.jpg`, `assets/cabral.jpg`, `assets/escuelas.jpg`,
+  `assets/biblioparque.jpg` — fotos reales de obras tomadas de las publicaciones
+  oficiales de Instagram de la empresa (sin fotos de stock).
+- Franja de instituciones, cifras animadas, preguntas frecuentes, animaciones
+  al hacer scroll y botón flotante de WhatsApp.
 
 No requiere compilación ni dependencias. Puede publicarse directamente con GitHub Pages
 desde la rama `main` y la carpeta raíz del repositorio.
